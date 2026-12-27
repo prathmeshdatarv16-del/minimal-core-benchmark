@@ -70,11 +70,14 @@ class OracleTests(unittest.TestCase):
                 self.assertTrue(verify(spec, {"a": "on", "b": "on"}).feasible)
 
     def test_all_shipped_reference_witnesses(self):
+        checked = 0
         for path in sorted(PROBLEMS.glob("*.json")):
             spec = json.loads(path.read_text(encoding="utf-8"))
             witness = spec.get("_reference_witness")
             if witness is not None:
+                checked += 1
                 with self.subTest(problem=path.name):
                     result = verify(spec, witness)
                     self.assertTrue(result.feasible)
                     self.assertEqual(result.violations, [])
+        self.assertGreater(checked, 0)
